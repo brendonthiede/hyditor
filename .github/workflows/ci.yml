@@ -86,3 +86,24 @@ jobs:
         env:
           CARGO_TERM_COLOR: always
         run: cargo test -- --test-threads=1
+
+  # Throwaway: evaluating third-party Actions cost tools; do not merge.
+  cost-diff:
+    if: always() && github.event_name == 'pull_request'
+    needs: [frontend-check, cargo-test]
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: HupBaHa/cost-diff@1ee803fb1aa56dc17393fdd6d53d183ea2d90ad3 # v0.1.2
+        with:
+          current-job-id: ${{ job.check_run_id }}
+      - uses: anvean/trim-ci@4297b7b2caf4de99ef887875363d35e8cfc3842f # v1
+        if: always()
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          force-billing: "true"
+          debug: "true"
